@@ -53,6 +53,7 @@ export const OPENINGS: Opening[] = [
     ['e4', 'ruy-lopez', 'Partia hiszpańska', 'C60', 'e4 e5 Nf3 Nc6 Bb5', 'Klasyka: długotrwały nacisk na centrum czarnych.'],
     ['e4', 'scotch', 'Partia szkocka', 'C44', 'e4 e5 Nf3 Nc6 d4', 'Natychmiastowe otwarcie centrum i swobodna gra figur.'],
     ['e4', 'vienna', 'Partia wiedeńska', 'C25', 'e4 e5 Nc3', 'Spokojny start z jadowitym planem f2-f4.'],
+    ['e4', 'vienna-gambit', 'Gambit wiedeński', 'C29', 'e4 e5 Nc3 Nf6 f4', 'Partia wiedeńska z natychmiastowym f4: atak na centrum i linię f, pełno pułapek.', true],
     ['e4', 'kings-gambit', 'Gambit królewski', 'C30', 'e4 e5 f4', 'Pion za inicjatywę i otwartą linię f. Romantyczne szachy.', true],
     ['e4', 'danish-gambit', 'Gambit duński', 'C21', 'e4 e5 d4 exd4 c3', 'Dwa piony za gońce wycelowane w króla.', true],
     // 1.d4
