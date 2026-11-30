@@ -3,24 +3,20 @@ import { CatalogCard, MyOpeningCard } from '../components/OpeningCard';
 import type { Color } from '../lib/chess';
 import { activate, activeOpenings, deactivate, useMyOpenings } from '../lib/myOpenings';
 import { GROUPS, openingLine, searchOpenings } from '../lib/openings';
-import { openingStats, repStats, useRepertoire } from '../lib/repertoire';
 
 interface Props {
   color: Color;
   /** Train one opening, or all active ones when `id` is null. */
   onTrain: (id: string | null) => void;
-  onBuild: (id: string) => void;
+  onExplore: (id: string) => void;
 }
 
-export function OpeningsView({ color, onTrain, onBuild }: Props) {
+export function OpeningsView({ color, onTrain, onExplore }: Props) {
   const ids = useMyOpenings();
-  useRepertoire(); // re-render when progress changes
   const [query, setQuery] = useState('');
   const [gambitsOnly, setGambitsOnly] = useState(false);
 
   const mine = activeOpenings(color);
-  const stats = repStats(color);
-  const loose = openingStats(color, null).total;
   const side = color === 'white' ? 'białymi' : 'czarnymi';
 
   const found = useMemo(
@@ -35,12 +31,12 @@ export function OpeningsView({ color, onTrain, onBuild }: Props) {
     <div className="openings">
       <section className="hero">
         <div className="hero-text">
-          <div className="eyebrow">Twój repertuar {side}</div>
+          <div className="eyebrow">Twoje otwarcia {side}</div>
           <h1>{mine.length ? 'Co dziś ćwiczymy?' : 'Wybierz, co chcesz grać'}</h1>
           <p className="muted">
             {mine.length
-              ? 'Trening losuje linie z Twoich otwarć, a przeciwnik odpowiada tak, jak grają prawdziwi gracze.'
-              : `Dodaj z katalogu otwarcia, które chcesz grać ${side}. Od nich zaczną się Twoje treningi.`}
+              ? 'Partia zaczyna się od początku: strzałki prowadzą Cię ruchami otwarcia, a potem przeciwnik odpowiada tak, jak grają prawdziwi gracze.'
+              : `Dodaj z katalogu otwarcia, które chcesz grać ${side}. Trening poprowadzi Cię ich ruchami od pierwszego posunięcia.`}
           </p>
           <div className="hero-actions">
             <button className="primary big" onClick={() => onTrain(null)}>
@@ -55,16 +51,8 @@ export function OpeningsView({ color, onTrain, onBuild }: Props) {
         </div>
         <dl className="hero-stats">
           <div>
-            <dt>Otwarcia</dt>
+            <dt>Moje otwarcia</dt>
             <dd>{mine.length}</dd>
-          </div>
-          <div>
-            <dt>Pozycje</dt>
-            <dd>{stats.total}</dd>
-          </div>
-          <div className={stats.due ? 'hot' : ''}>
-            <dt>Do powtórki</dt>
-            <dd>{stats.due}</dd>
           </div>
         </dl>
       </section>
@@ -73,7 +61,6 @@ export function OpeningsView({ color, onTrain, onBuild }: Props) {
         <section>
           <div className="section-head">
             <h2>Moje otwarcia</h2>
-            {loose ? <span className="muted small">+ {loose} pozycji bez przypisanego otwarcia</span> : null}
           </div>
           <div className="ocard-grid">
             {mine.map((o) => (
@@ -81,9 +68,8 @@ export function OpeningsView({ color, onTrain, onBuild }: Props) {
                 key={o.id}
                 opening={o}
                 line={openingLine(o)}
-                stats={openingStats(color, o.id)}
                 onTrain={() => onTrain(o.id)}
-                onBuild={() => onBuild(o.id)}
+                onExplore={() => onExplore(o.id)}
                 onRemove={() => deactivate(o.id)}
               />
             ))}

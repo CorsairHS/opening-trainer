@@ -1,8 +1,7 @@
 // The openings the player has chosen to play ("my openings"), persisted in localStorage.
 import { useSyncExternalStore } from 'react';
 import type { Color } from './chess';
-import { openingById, openingLine, pickWeighted, type Opening } from './openings';
-import { openingStats, seedLine } from './repertoire';
+import { openingById, pickWeighted, type Opening } from './openings';
 
 const KEY = 'ot-openings-v1';
 let ids: string[] = load();
@@ -44,25 +43,24 @@ export function activeOpenings(color: Color): Opening[] {
   return ids.map((id) => openingById(id)).filter((o): o is Opening => !!o && o.color === color);
 }
 
-/** Adds an opening to "my openings" and puts the player's moves from its start line into the repertoire. */
+/** Adds an opening to "my openings". */
 export function activate(id: string) {
   const o = openingById(id);
   if (!o || ids.includes(id)) return;
-  seedLine(o.color, openingLine(o), o.id);
   save([...ids, id]);
 }
 
-/** Removes an opening from "my openings". Repertoire moves and progress are kept. */
+/** Removes an opening from "my openings". */
 export function deactivate(id: string) {
   if (ids.includes(id)) save(ids.filter((x) => x !== id));
 }
 
-/** Random active opening for a training line; openings with positions due for review come up more often. */
+/** Random active opening for a training game. */
 export function pickTrainingOpening(color: Color, r = Math.random()): Opening | undefined {
   const list = activeOpenings(color);
   return pickWeighted(
     list,
-    list.map((o) => 1 + 2 * openingStats(color, o.id).due),
+    list.map(() => 1),
     r,
   );
 }

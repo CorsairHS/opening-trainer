@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { login, setToken, useAuth } from '../lib/auth';
-import { clearColor, exportJson, importJson } from '../lib/repertoire';
 import { RATING_BUCKETS, SPEEDS, updateSettings, useSettings } from '../lib/settings';
 
 const SPEED_PL: Record<string, string> = { bullet: 'bullet', blitz: 'blitz', rapid: 'rapid', classical: 'klasyczne' };
@@ -13,17 +12,6 @@ export function SettingsView() {
   const s = useSettings();
   const { token, user } = useAuth();
   const [manual, setManual] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
-  const file = useRef<HTMLInputElement>(null);
-
-  function download() {
-    const blob = new Blob([exportJson()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `repertuar-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
 
   return (
     <div className="settings">
@@ -144,51 +132,10 @@ export function SettingsView() {
           />
         </label>
         <label>
-          <input type="checkbox" checked={s.autoSaveNew} onChange={(e) => updateSettings({ autoSaveNew: e.target.checked })} /> Automatycznie
-          zapisuj dobre nowe ruchy z treningu do repertuaru
+          <input type="checkbox" checked={s.liveHints} onChange={(e) => updateSettings({ liveHints: e.target.checked })} /> Podpowiedzi na
+          żywo: pokazuj najlepszy ruch Stockfisha i najczęstszą odpowiedź przeciwnika
         </label>
-        <label>
-          <input type="checkbox" checked={s.showHints} onChange={(e) => updateSettings({ showHints: e.target.checked })} /> Tryb nauki:
-          pokazuj strzałkę z ruchem z repertuaru
-        </label>
-      </section>
-
-      <section className="card">
-        <div className="card-title">Repertuar – kopia zapasowa</div>
-        <p className="small muted">Repertuar jest zapisany w tej przeglądarce. Eksportuj go, by przenieść na inne urządzenie.</p>
-        <div className="row wrap">
-          <button onClick={download}>Eksportuj (.json)</button>
-          <button onClick={() => file.current?.click()}>Importuj</button>
-          <input
-            ref={file}
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              try {
-                importJson(await f.text());
-                setMsg('Zaimportowano repertuar.');
-              } catch (err) {
-                setMsg((err as Error).message);
-              }
-              e.target.value = '';
-            }}
-          />
-          <button className="danger" onClick={() => confirmClear('white')}>
-            Wyczyść białe
-          </button>
-          <button className="danger" onClick={() => confirmClear('black')}>
-            Wyczyść czarne
-          </button>
-        </div>
-        {msg ? <div className="notice">{msg}</div> : null}
       </section>
     </div>
   );
-
-  function confirmClear(color: 'white' | 'black') {
-    if (window.confirm(`Usunąć cały repertuar ${color === 'white' ? 'białymi' : 'czarnymi'}?`)) clearColor(color);
-  }
 }

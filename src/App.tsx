@@ -7,11 +7,11 @@ import { useSettings } from './lib/settings';
 import { toggleTheme, useTheme } from './lib/theme';
 import { OpeningSelect } from './components/OpeningSelect';
 import { OpeningsView } from './views/OpeningsView';
-import { RepertoireView } from './views/RepertoireView';
+import { ExplorerView } from './views/ExplorerView';
 import { SettingsView } from './views/SettingsView';
 import { TrainView, type TrainStart } from './views/TrainView';
 
-type Tab = 'openings' | 'train' | 'repertoire' | 'settings';
+type Tab = 'openings' | 'train' | 'explore' | 'settings';
 type PerColor = Record<Color, string | null>;
 const NONE: PerColor = { white: null, black: null };
 const FREE: TrainStart = { line: [], opening: null };
@@ -25,7 +25,7 @@ const icon = (d: string): ReactNode => (
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: 'openings', label: 'Otwarcia', icon: icon('M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z') },
   { id: 'train', label: 'Trening', icon: icon('M13 3 5 13h6l-1 8 9-11h-6z') },
-  { id: 'repertoire', label: 'Repertuar', icon: icon('M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6') },
+  { id: 'explore', label: 'Eksplorator', icon: icon('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z') },
   { id: 'settings', label: 'Ustawienia', icon: icon('M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4') },
 ];
 
@@ -40,9 +40,9 @@ export function App() {
   const [color, setColor] = useState<Color>(() => (localStorage.getItem('ot-color') as Color) || 'white');
   /** Opening the trainer is pinned to, per colour (null = random among active ones). */
   const [focus, setFocus] = useState<PerColor>(NONE);
-  /** Opening the repertoire builder starts from, per colour. */
+  /** Opening the explorer starts from, per colour. */
   const [building, setBuilding] = useState<PerColor>(NONE);
-  /** One-off training start chosen in the builder ("train from this position"). */
+  /** One-off guided line chosen in the explorer ("train this line"). */
   const [trainFrom, setTrainFrom] = useState<TrainStart | null>(null);
   const [authMsg, setAuthMsg] = useState<string | null>(null);
   const { token } = useAuth();
@@ -121,7 +121,7 @@ export function App() {
       </header>
 
       {authMsg ? <div className="notice error">{authMsg}</div> : null}
-      {!token && settings.source === 'lichess' && (tab === 'train' || tab === 'repertoire') ? (
+      {!token && settings.source === 'lichess' && (tab === 'train' || tab === 'explore') ? (
         <div className="notice">
           Aby korzystać z ruchów graczy Lichess (gambity, pułapki) <button onClick={() => go('settings')}>zaloguj się przez Lichess</button> albo
           przełącz bazę na „Mistrzowie” w ustawieniach.
@@ -133,9 +133,9 @@ export function App() {
           <OpeningsView
             color={color}
             onTrain={train}
-            onBuild={(id) => {
+            onExplore={(id) => {
               setBuilding((b) => ({ ...b, [color]: id }));
-              go('repertoire');
+              go('explore');
             }}
           />
         ) : null}
@@ -146,7 +146,7 @@ export function App() {
               {trainFrom ? (
                 <>
                   <span>
-                    Trening od pozycji wybranej w repertuarze{trainFrom.opening ? ` (${trainFrom.opening.name})` : ''}.
+                    Trening linii z eksploratora{trainFrom.opening ? ` (${trainFrom.opening.name})` : ''}.
                   </span>
                   <button onClick={() => setTrainFrom(null)}>Wróć do moich otwarć</button>
                 </>
@@ -160,7 +160,7 @@ export function App() {
                 />
               ) : (
                 <>
-                  <span className="muted">Nie masz jeszcze otwarć {color === 'white' ? 'białymi' : 'czarnymi'}, więc trening startuje od pozycji początkowej.</span>
+                  <span className="muted">Nie masz jeszcze otwarć {color === 'white' ? 'białymi' : 'czarnymi'}, więc grasz bez prowadzenia: przeciwnik gra popularne ruchy, a Stockfish podpowiada.</span>
                   <button onClick={() => go('openings')}>Wybierz otwarcia</button>
                 </>
               )}
@@ -169,11 +169,11 @@ export function App() {
           </>
         ) : null}
 
-        {tab === 'repertoire' ? (
+        {tab === 'explore' ? (
           <>
             <div className="context-bar">
               <OpeningSelect
-                label="Budujesz"
+                label="Eksplorujesz"
                 value={built?.id ?? null}
                 options={withCurrent(built)}
                 emptyLabel="Od pozycji startowej"
@@ -181,7 +181,7 @@ export function App() {
               />
               {!mine.length ? <button onClick={() => go('openings')}>Wybierz otwarcia</button> : null}
             </div>
-            <RepertoireView
+            <ExplorerView
               key={`${color}:${built?.id ?? ''}`}
               color={color}
               opening={built}

@@ -58,6 +58,16 @@ export function sanSquares(fen: string, san: string): [string, string] | null {
   }
 }
 
+const PIECE_PL: Record<string, string> = { N: 'skoczek', B: 'goniec', R: 'wieża', Q: 'hetman', K: 'król' };
+
+/** Human description of a move, e.g. "skoczek na f3" or "krótka roszada". */
+export function describeMove(ply: Ply): string {
+  if (ply.san.startsWith('O-O-O')) return 'długa roszada';
+  if (ply.san.startsWith('O-O')) return 'krótka roszada';
+  const piece = PIECE_PL[ply.san[0]] ?? 'pion';
+  return `${piece} na ${ply.uci.slice(2, 4)}`;
+}
+
 export function legalTargets(fen: string, from: string): string[] {
   const chess = new Chess(fen);
   try {

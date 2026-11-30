@@ -2,12 +2,6 @@ import { fenOf, type Ply } from '../lib/chess';
 import { formatMoves, type Opening } from '../lib/openings';
 import { MiniBoard } from './MiniBoard';
 
-interface Stats {
-  total: number;
-  due: number;
-  learned: number;
-}
-
 function Meta({ opening }: { opening: Opening }) {
   return (
     <div className="ocard-meta">
@@ -17,56 +11,38 @@ function Meta({ opening }: { opening: Opening }) {
   );
 }
 
-/** Card for an opening the player already plays: progress and shortcuts to train or build it. */
+/** Card for an opening the player already plays: shortcuts to train or explore it. */
 export function MyOpeningCard({
   opening,
   line,
-  stats,
   onTrain,
-  onBuild,
+  onExplore,
   onRemove,
 }: {
   opening: Opening;
   line: Ply[];
-  stats: Stats;
   onTrain: () => void;
-  onBuild: () => void;
+  onExplore: () => void;
   onRemove: () => void;
 }) {
-  const pct = stats.total ? Math.round((stats.learned / stats.total) * 100) : 0;
   return (
     <article className="ocard mine">
       <MiniBoard fen={fenOf(line)} orientation={opening.color} />
       <div className="ocard-body">
         <div className="ocard-head">
           <Meta opening={opening} />
-          <button className="icon-btn" onClick={onRemove} title="Usuń z moich otwarć (postępy zostają)" aria-label={`Usuń ${opening.name} z moich otwarć`}>
+          <button className="icon-btn" onClick={onRemove} title="Usuń z moich otwarć" aria-label={`Usuń ${opening.name} z moich otwarć`}>
             ✕
           </button>
         </div>
         <h3>{opening.name}</h3>
         <div className="ocard-moves">{formatMoves(opening.moves)}</div>
-        <div className="progress" role="img" aria-label={`Opanowane ${pct}%`}>
-          <span style={{ width: `${pct}%` }} />
-        </div>
-        <div className="ocard-stats">
-          <span>
-            <b>{stats.total}</b> pozycji
-          </span>
-          <span>
-            <b>{pct}%</b> opanowane
-          </span>
-          {stats.due ? (
-            <span className="due">
-              <b>{stats.due}</b> do powtórki
-            </span>
-          ) : null}
-        </div>
+        <p className="ocard-blurb">{opening.blurb}</p>
         <div className="ocard-actions">
           <button className="primary" onClick={onTrain}>
             Trenuj
           </button>
-          <button onClick={onBuild}>Buduj linie</button>
+          <button onClick={onExplore}>Eksploruj</button>
         </div>
       </div>
     </article>

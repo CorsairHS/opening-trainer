@@ -4,7 +4,7 @@ interface Props {
   result: ExplorerResult | null;
   loading: boolean;
   error: string | null;
-  /** SAN moves to mark with a star (your repertoire moves). */
+  /** SAN moves to mark with a star (e.g. the engine's best move). */
   starred?: string[];
   /** SAN moves to mark as "prepared" (you have an answer after them). */
   prepared?: (san: string) => boolean;

@@ -2,10 +2,9 @@
 
 Darmowa aplikacja PWA do nauki otwarć szachowych białymi i czarnymi.
 
-- **Otwarcia**: wybierasz z katalogu (ponad 50 pozycji, osobno dla białych i czarnych) otwarcia, które chcesz grać. Każde ma kartę z postępem, a trening losuje linie spośród wybranych.
-- **Repertuar**: budujesz własne linie. Przy każdym ruchu widzisz najpopularniejsze ruchy z bazy Lichess (gracze w wybranym przedziale rankingu albo mistrzowie), wyniki białe/remis/czarne i ocenę Stockfisha.
-- **Trening**: przeciwnik odpowiada ruchami losowanymi proporcjonalnie do ich popularności. Musisz zagrać ruch ze swojego repertuaru. Gdy przeciwnik wejdzie w popularny błąd (pułapkę, źle zagrany gambit), aplikacja ostrzega ⚠️ i oczekuje, że go ukarzesz.
-- **Powtórki**: pozycje, w których się mylisz, wracają częściej (system Leitnera).
+- **Otwarcia**: wybierasz z katalogu (ponad 50 pozycji, osobno dla białych i czarnych) otwarcia, które chcesz grać.
+- **Trening**: partia zaczyna się od pozycji startowej. Zielone strzałki prowadzą Cię ruchami wybranego otwarcia, a przeciwnik gra swoje ruchy z tej linii. Potem odpowiada ruchami z bazy Lichess losowanymi według popularności (gambity częściej). Na bieżąco widzisz najlepszy ruch Stockfisha i najczęstszą odpowiedź przeciwnika. Gdy przeciwnik wpadnie w pułapkę, aplikacja ostrzega ⚠️ i oczekuje, że go ukarzesz.
+- **Eksplorator**: wolna plansza z najpopularniejszymi ruchami z bazy, wynikami białe/remis/czarne i oceną Stockfisha. Dowolną linię możesz od razu wytrenować.
 - Stockfish 19 (WASM, wersja lite, jednowątkowa) działa w przeglądarce, bez serwera.
 
 ## Uruchomienie lokalne
@@ -28,7 +27,7 @@ Nic nie trzeba konfigurować: logowanie Lichess (OAuth PKCE) nie wymaga rejestro
 
 - Baza ruchów: [Lichess Opening Explorer](https://lichess.org/api#tag/Opening-Explorer). Baza graczy Lichess wymaga zalogowania przez Lichess, baza mistrzów działa bez logowania. Odpowiedzi są cache'owane w IndexedDB.
 - Katalog otwarć to plik `src/lib/openings.ts`: jedna linijka na otwarcie (nazwa, ECO, ruchy startowe, opis). Testy sprawdzają legalność każdej linii.
-- Repertuar jest zapisany w `localStorage` przeglądarki. W Ustawieniach można go wyeksportować i zaimportować (JSON).
+- Lista Twoich otwarć i ustawienia są zapisane w `localStorage` przeglądarki.
 
 ## Licencja
 

@@ -3,13 +3,15 @@ import { fetchExplorer, type ExplorerResult } from './explorer';
 import { engine, type Analysis } from './engine';
 import type { Settings } from './settings';
 
-export function useExplorer(fen: string, settings: Settings) {
+/** Explorer data for `fen`; pass null to skip fetching. */
+export function useExplorer(fen: string | null, settings: Settings) {
   const [state, setState] = useState<{ fen: string; result: ExplorerResult | null; error: string | null }>({
     fen: '',
     result: null,
     error: null,
   });
   useEffect(() => {
+    if (!fen) return;
     let alive = true;
     fetchExplorer(fen, settings)
       .then((result) => alive && setState({ fen, result, error: null }))
@@ -19,7 +21,7 @@ export function useExplorer(fen: string, settings: Settings) {
     };
   }, [fen, settings.source, settings.ratings.join(), settings.speeds.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const fresh = state.fen === fen;
-  return { result: fresh ? state.result : null, error: fresh ? state.error : null, loading: !fresh };
+  return { result: fresh ? state.result : null, error: fresh ? state.error : null, loading: !!fen && !fresh };
 }
 
 export function useAnalysis(fen: string, depth: number, enabled = true) {

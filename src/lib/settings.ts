@@ -11,8 +11,8 @@ export interface Settings {
   /** Stop a training line after this many half-moves. */
   maxPly: number;
   engineDepth: number;
-  autoSaveNew: boolean;
-  showHints: boolean;
+  /** Show Stockfish's best move and the most common opponent reply while training. */
+  liveHints: boolean;
 }
 
 export const RATING_BUCKETS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
@@ -25,8 +25,7 @@ const DEFAULTS: Settings = {
   minShare: 0.05,
   maxPly: 20,
   engineDepth: 14,
-  autoSaveNew: true,
-  showHints: false,
+  liveHints: true,
 };
 
 const KEY = 'ot-settings-v1';
